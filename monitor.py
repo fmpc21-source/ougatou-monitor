@@ -5,17 +5,20 @@ from datetime import datetime, date
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright
 
-URL = (
-    "https://reserve.489ban.net/client/"
-    "ougatou/0/plan/availability/daily#content"
-)
-
+# 監視対象日（現在はテスト用）
 TARGET = date(2026, 12, 9)
 
+BASE_URL = "https://reserve.489ban.net/client/ougatou/0"
+
+URL = BASE_URL + "/plan/availability/daily#content"
+
+TARGET_ISO = TARGET.strftime("%Y-%m-%d")
+TARGET_ENCODED = TARGET.strftime("%Y%%2F%m%%2F%d")
+TARGET_LABEL = f"{TARGET.year}年{TARGET.month}月{TARGET.day}日"
+
 BOOKING_URL = (
-    "https://reserve.489ban.net/client/"
-    "ougatou/0/plan/search?"
-    "date=2026%2F12%2F09&roomCount=1"
+    BASE_URL + "/plan/search?date="
+    + TARGET_ENCODED + "&roomCount=1"
 )
 
 TOPIC = os.environ["NTFY_TOPIC"]
@@ -40,7 +43,7 @@ def check_availability():
     now = datetime.now(ZoneInfo("Asia/Tokyo"))
 
     print("チェック日時:", now.isoformat())
-    print("監視対象:", TARGET)
+    print("監視対象:", TARGET_LABEL)
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
@@ -56,9 +59,8 @@ def check_availability():
             timeout=60000
         )
 
-        # 2026年12月31日を直接指定
         cell = page.locator(
-            'p[class~="2026-12-09"]'
+            f'p[class~="{TARGET_ISO}"]'
         )
 
         cell.wait_for(
@@ -78,7 +80,6 @@ def check_availability():
 
         print("取得したHTML:", cell.inner_html())
 
-        # 空室状況の判定
         if cell.locator(".fa-xmark").count() > 0:
             print("満室：監視継続")
 
@@ -86,7 +87,7 @@ def check_availability():
             print("予約受付対象外：監視継続")
 
         elif cell.locator(
-            'a[href*="date=2026%2F12%2F31"]'
+            f'a[href*="date={TARGET_ENCODED}"]'
         ).count() > 0:
 
             if cell.locator(
@@ -99,7 +100,7 @@ def check_availability():
             print(status)
 
             notify(
-                "王ヶ頭ホテル 2026年12月9日\n"
+                f"王ヶ頭ホテル {TARGET_LABEL}\n"
                 f"{status}！\n"
                 "予約サイトを確認してください。\n"
                 + BOOKING_URL
