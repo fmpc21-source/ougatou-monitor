@@ -10,12 +10,12 @@ URL = (
     "ougatou/0/plan/availability/daily#content"
 )
 
-TARGET = date(2026, 12, 31)
+TARGET = date(2026, 12, 9)
 
 BOOKING_URL = (
     "https://reserve.489ban.net/client/"
     "ougatou/0/plan/search?"
-    "date=2026%2F12%2F31&roomCount=1"
+    "date=2026%2F12%2F09&roomCount=1"
 )
 
 TOPIC = os.environ["NTFY_TOPIC"]
@@ -58,7 +58,7 @@ def check_availability():
 
         # 2026年12月31日を直接指定
         cell = page.locator(
-            'p[class~="2026-12-31"]'
+            'p[class~="2026-12-09"]'
         )
 
         cell.wait_for(
@@ -99,7 +99,7 @@ def check_availability():
             print(status)
 
             notify(
-                "王ヶ頭ホテル 2026年12月31日\n"
+                "王ヶ頭ホテル 2026年12月9日\n"
                 f"{status}！\n"
                 "予約サイトを確認してください。\n"
                 + BOOKING_URL
