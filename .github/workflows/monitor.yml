@@ -1,0 +1,36 @@
+
+name: Ougatou Hotel Monitor
+
+on:
+  schedule:
+    - cron: '3,13,23,33,43,53 * * 12 *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ougatou-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install packages
+        run: |
+          pip install playwright requests
+          playwright install --with-deps chromium
+
+      - name: Check hotel availability
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python monitor.py
