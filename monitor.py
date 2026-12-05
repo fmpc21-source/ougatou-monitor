@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright
 
 # 監視対象日（現在はテスト用）
-TARGET = date(2026, 12, 9)
+TARGET = date(2026, 12, 31)
 
 BASE_URL = "https://reserve.489ban.net/client/ougatou/0"
 
